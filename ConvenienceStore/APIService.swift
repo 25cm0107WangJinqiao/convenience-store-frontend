@@ -124,4 +124,36 @@ class APIService {
     
     
     
+    // 入库
+    func addStock(id: Int, quantity: Int) async throws {
+        let url = URL(string: "\(baseURL)/inventories/\(id)/add-stock?quantity=\(quantity)")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "PUT"
+        try await URLSession.shared.data(for: request)
+    }
+
+    // 出库
+    func reduceStock(id: Int, quantity: Int) async throws {
+        let url = URL(string: "\(baseURL)/inventories/\(id)/reduce-stock?quantity=\(quantity)")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "PUT"
+        try await URLSession.shared.data(for: request)
+    }
+
+    // 查询低库存
+    func fetchLowStock(threshold: Int) async throws -> [Inventory] {
+        let url = URL(string: "\(baseURL)/inventories/low-stock?threshold=\(threshold)")!
+        let (data, _) = try await URLSession.shared.data(from: url)
+        return try JSONDecoder().decode([Inventory].self, from: data)
+    }
+
+    // 查询即将过期
+    func fetchExpiringSoon() async throws -> [Inventory] {
+        let url = URL(string: "\(baseURL)/inventories/expiring-soon")!
+        let (data, _) = try await URLSession.shared.data(from: url)
+        return try JSONDecoder().decode([Inventory].self, from: data)
+    }
+    
+    
+    
 }
